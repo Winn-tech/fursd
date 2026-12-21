@@ -1,26 +1,383 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * FURSD brand palette
+ *   Bronze      #6C502D  primary-700  (brand primary: buttons, active states)
+ *   Sand        #E9DDC9  primary-200  (brand primary: soft fills, highlights)
+ *   Tan         #C5AA83  accent-400   (brand accent)
+ *   Background  #F8F5EF  cream
+ *   Typography  #30251C  typography (also primary-950, the darkest step)
+ * The other steps are tints and shades of these, for borders, hovers and text.
+ */
+@theme {
+  /* Primary - bronze, through sand */
+  --color-primary-50: #f8f4ee;
+  --color-primary-100: #f1e9dd;
+  --color-primary-200: #e9ddc9;
+  --color-primary-300: #d6c3a3;
+  --color-primary-400: #b8996f;
+  --color-primary-500: #977650;
+  --color-primary-600: #7f603a;
+  --color-primary-700: #6c502d;
+  --color-primary-800: #573f22;
+  --color-primary-900: #42301a;
+  --color-primary-950: #30251c;
+
+  /* Accent - tan */
+  --color-accent-50: #fbf8f3;
+  --color-accent-100: #f4ede1;
+  --color-accent-200: #ebdfcb;
+  --color-accent-300: #d9c5a5;
+  --color-accent-400: #c5aa83;
+  --color-accent-500: #b09167;
+  --color-accent-600: #967652;
+  --color-accent-700: #7a5e41;
+  --color-accent-800: #5f4933;
+  --color-accent-900: #4a3928;
+  --color-accent-950: #2e2318;
+
+  /* Brand names, for when the exact colour matters */
+  --color-bronze: #6c502d;
+  --color-sand: #e9ddc9;
+  --color-tan: #c5aa83;
+  --color-cream: #f8f5ef;
+  --color-typography: #30251c;
+  /* Deepest bronze, for dark backdrops */
+  --color-ink: #1f160c;
 }
 
+/* Inter only, as in Caring Chemistry: display and accent styles are Inter too. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+  --font-accent: var(--font-inter);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-typography);
+}
+
+/* Dark luxe backdrop used by the footer (Caring Chemistry's hero-luxe, in bronze). */
+.luxe-backdrop {
+  background:
+    radial-gradient(
+      55% 60% at 88% 18%,
+      color-mix(in oklab, var(--color-primary-700) 60%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 45% at 8% 95%,
+      color-mix(in oklab, var(--color-accent-500) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      35% 40% at 40% 0%,
+      color-mix(in oklab, var(--color-primary-800) 45%, transparent),
+      transparent 70%
+    ),
+    var(--color-ink);
+}
+
+/* Fine film grain over the backdrop. */
+.luxe-grain {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3rem, 2rem, 0) scale(1.12);
+  }
+}
+
+.glow-drift {
+  animation: glow-drift 14s ease-in-out infinite;
+}
+
+.glow-drift-alt {
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+
+/* Hero: each block rises in, staggered by --hero-delay. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+/* Fine linen weave, used behind the hero and inside its alcove. */
+.linen-texture {
+  background-image:
+    repeating-linear-gradient(0deg, rgb(108 80 45 / 0.035) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(108 80 45 / 0.035) 0 1px, transparent 1px 4px);
+}
+
+/* The hanging sachet sways from its cord; its shadow follows. */
+@keyframes sachet-sway {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+.sachet-sway {
+  transform-origin: 50% 0;
+  animation: sachet-sway 6.5s ease-in-out infinite;
+}
+
+/* Product cards: the illustrated bag hangs still until the card is hovered. */
+.card-sway {
+  transform-origin: 50% 0;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .card-sway {
+  animation: sachet-sway 3.2s ease-in-out infinite;
+}
+
+@keyframes sachet-shadow {
+  0%,
+  100% {
+    transform: translateX(-46%) scaleX(0.92);
+  }
+  50% {
+    transform: translateX(-54%) scaleX(1);
+  }
+}
+
+.sachet-shadow {
+  transform: translateX(-50%);
+  animation: sachet-shadow 6.5s ease-in-out infinite;
+}
+
+/* Scent wisps draw themselves upward and fade. Paths use pathLength="1". */
+@keyframes wisp-rise {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+.wisp {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wisp-rise 5.5s ease-out infinite;
+}
+
+/* Floating space tags bob gently... */
+@keyframes float-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.float-bob {
+  animation: float-bob 5s ease-in-out infinite;
+}
+
+/* ...and drift with the pointer. --mx/--my (-1 to 1) are set on the scene. */
+.parallax {
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--depth, 1) * 10px),
+    calc(var(--my, 0) * var(--depth, 1) * 8px),
+    0
+  );
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 28s linear infinite;
+}
+
+/* Hand-drawn underline that draws itself in. Path uses pathLength="1". */
+@keyframes swash-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.swash-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: swash-draw 1.2s 900ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+/* Announcement bar marquee */
+@keyframes announcement-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.announcement-track {
+  animation: announcement-scroll linear infinite;
+}
+
+/* Pause on hover or keyboard focus so the link is easy to click and read. */
+.announcement-track:hover,
+.announcement-track:focus-within {
+  animation-play-state: paused;
+}
+
+
+/* Journal interlude: rows of giant scent words drifting in opposite directions.
+   Each row holds its words twice, so moving by half loops seamlessly. */
+@keyframes drift-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes drift-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.drift-left {
+  animation: drift-left 60s linear infinite;
+}
+
+.drift-right {
+  animation: drift-right 70s linear infinite;
+}
+
+/* Outlined display type. Set the stroke colour with --outline. */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--outline, #6c502d);
+}
+
+/* How it works: on hover, the bag in the "wake" card is gently squeezed. */
+@keyframes squeeze {
+  0%,
+  30%,
+  100% {
+    transform: scale(1, 1);
+  }
+  12% {
+    transform: scale(1.06, 0.94);
+  }
+}
+.squeeze {
+  transform-origin: 50% 70%;
+}
+.group:hover .squeeze {
+  animation: squeeze 2.6s ease-in-out infinite;
+}
+
+/* Reviews: each quote fades up as it appears. */
+@keyframes quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.quote-in {
+  animation: quote-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Newsletter pop-up: rises in, and its backdrop fades in. */
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+}
+.newsletter-dialog[open] {
+  animation: dialog-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.newsletter-dialog[open]::backdrop {
+  animation: backdrop-fade 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track,
+  .glow-drift,
+  .hero-rise,
+  .sachet-sway,
+  .sachet-shadow,
+  .float-bob,
+  .spin-slow,
+  .drift-left,
+  .drift-right,
+  .group:hover .card-sway,
+  .quote-in,
+  .group:hover .squeeze,
+  .newsletter-dialog[open],
+  .newsletter-dialog[open]::backdrop {
+    animation: none;
+  }
+
+  /* Show the still state instead of the drawn-in or drifting one. */
+  .wisp {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+
+  .swash-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .parallax {
+    transform: none;
+    transition: none;
+  }
 }
