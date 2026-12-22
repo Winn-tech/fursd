@@ -17,7 +17,8 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
   }
 }
 
-async function increment(key: string, windowMs: number): Promise<number> {
+/** Adds one hit to key and returns the count in the current window. */
+export async function increment(key: string, windowMs: number): Promise<number> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) return incrementUpstash(url, token, `fursd:rl:${key}`, windowMs);
@@ -40,6 +41,23 @@ async function incrementUpstash(url: string, token: string, key: string, windowM
 }
 
 const windows = new Map<string, { count: number; resetAt: number }>();
+
+/** The current count for key without adding to it (0 when none). */
+export async function peek(key: string, now = Date.now()): Promise<number> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) {
+    const res = await fetch(`${url}/get/${encodeURIComponent(`fursd:rl:${key}`)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Rate limiter unavailable: ${res.status}`);
+    const { result } = (await res.json()) as { result: string | null };
+    return Number(result ?? 0);
+  }
+  const current = windows.get(key);
+  return current && current.resetAt > now ? current.count : 0;
+}
 
 export function incrementMemory(key: string, windowMs: number, now = Date.now()) {
   // Drop expired entries now and then so the map can't grow without bound.

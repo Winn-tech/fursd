@@ -6,6 +6,7 @@ import { getShopifyConfig } from "./config";
 import { MOCK_PRODUCTS } from "./mock-products";
 import {
   CATALOGUE_QUERY,
+  NEW_ARRIVALS_QUERY,
   POPULAR_PRODUCTS_QUERY,
   PRODUCT_BY_HANDLE_QUERY,
   PRODUCTS_QUERY,
@@ -89,6 +90,47 @@ export async function getProductByHandle(
     { handle },
   );
   return data.product ? parseProduct(data.product) : null;
+}
+
+/** Parses each node, leaving out any product that fails validation. */
+function parseValid(nodes: unknown[]): Product[] {
+  const products: Product[] = [];
+  for (const node of nodes) {
+    try {
+      products.push(parseProduct(node));
+    } catch (error) {
+      console.error("Skipping invalid product:", error);
+    }
+  }
+  return products;
+}
+
+async function fetchNewArrivalNodes(first: number): Promise<unknown[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PRODUCTS_TAG);
+
+  // The mock list is in the order the bags were added, so newest is last.
+  if (!getShopifyConfig()) return [...MOCK_PRODUCTS].reverse().slice(0, first);
+
+  const data = await storefrontFetch<{ products: { nodes: unknown[] } }>(
+    NEW_ARRIVALS_QUERY,
+    { first },
+  );
+  return data.products.nodes;
+}
+
+/**
+ * The newest products, as Shopify dates them, for the homepage. A Shopify
+ * outage returns an empty list, so the section hides instead of breaking.
+ */
+export async function getNewArrivals(first = 8): Promise<Product[]> {
+  try {
+    return parseValid(await fetchNewArrivalNodes(first));
+  } catch (error) {
+    console.error("New arrivals unavailable:", error);
+    return [];
+  }
 }
 
 async function fetchPopularNodes(first: number): Promise<unknown[]> {

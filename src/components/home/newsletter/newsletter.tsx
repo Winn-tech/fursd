@@ -1,5 +1,3 @@
-import { Leaf } from "lucide-react";
-
 import { RotatingSeal } from "@/components/brand/rotating-seal";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 
@@ -38,10 +36,10 @@ export function Newsletter() {
             Fresh notes, <span className="font-semibold">delivered quietly</span>
           </h2>
 
-          <ul className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-x-6 gap-y-2 text-sm text-typography/75 sm:flex-row sm:flex-wrap sm:justify-center">
+          {/* The perks read as one line, divided by hairlines like a letterhead. */}
+          <ul className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-y-2 text-sm text-typography/75 sm:flex-row sm:justify-center sm:divide-x sm:divide-primary-700/25">
             {PERKS.map((perk) => (
-              <li key={perk} className="flex items-center gap-2">
-                <Leaf aria-hidden="true" className="size-3.5 text-primary-600" strokeWidth={1.6} />
+              <li key={perk} className="sm:px-5 sm:first:pl-0 sm:last:pr-0">
                 {perk}
               </li>
             ))}

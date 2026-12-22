@@ -68,6 +68,15 @@ export const POPULAR_PRODUCTS_QUERY = /* GraphQL */ `
   }
 `;
 
+/** Newest first, by the date each product was created in Shopify. */
+export const NEW_ARRIVALS_QUERY = /* GraphQL */ `
+  query NewArrivals($first: Int!) {
+    products(first: $first, sortKey: CREATED_AT, reverse: true) {
+      nodes { ${PRODUCT_FIELDS} }
+    }
+  }
+`;
+
 /**
  * The whole catalogue for the shop page, best sellers first, one page of up
  * to 250 products at a time (the Storefront API maximum).
