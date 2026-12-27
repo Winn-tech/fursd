@@ -75,6 +75,28 @@ export function groupIntoChapters(articles: Article[]): Chapter[] {
   return ordered.map((chapter, i) => ({ ...chapter, numeral: toRoman(i + 1) }));
 }
 
+/** A story with its running number in the edition ("Nº 03"), as on /journal. */
+export type NumberedArticle = { article: Article; number: number };
+
+/** Every story in the order the Journal page shows them, numbered from 1. */
+export function numberStories(articles: Article[]): NumberedArticle[] {
+  return groupIntoChapters(articles)
+    .flatMap((chapter) => chapter.articles)
+    .map((article, i) => ({ article, number: i + 1 }));
+}
+
+/**
+ * What to read after a story: the rest of its chapter first, then the stories
+ * that follow it in the edition, starting again from the top.
+ */
+export function relatedStories(articles: Article[], current: Article, max = 3): NumberedArticle[] {
+  const all = numberStories(articles);
+  const at = all.findIndex(({ article }) => article.handle === current.handle);
+  const following = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))];
+  const sameChapter = ({ article }: NumberedArticle) => article.category?.handle === current.category?.handle;
+  return [...following.filter(sameChapter), ...following.filter((s) => !sameChapter(s))].slice(0, max);
+}
+
 const SEASONS = ["Winter", "Winter", "Spring", "Spring", "Spring", "Summer", "Summer", "Summer", "Autumn", "Autumn", "Autumn", "Winter"];
 
 /** "Winter 2026", from a date (northern-hemisphere seasons, UTC). */

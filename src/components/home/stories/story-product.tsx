@@ -110,11 +110,9 @@ export function StoryProduct({ story, tone }: { story: Story; tone: { from: stri
         {state.status === "added" && (
           <p className="flex items-center justify-between gap-2 border-t border-primary-700/10 px-3 py-2 text-xs text-typography/80">
             Added to your bag
-            {state.checkoutUrl && (
-              <a href={state.checkoutUrl} className="font-semibold text-primary-800 underline underline-offset-2">
-                Checkout
-              </a>
-            )}
+            <Link href="/cart" className="font-semibold text-primary-800 underline underline-offset-2">
+              View bag
+            </Link>
           </p>
         )}
         {state.status === "error" && (

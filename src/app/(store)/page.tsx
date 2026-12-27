@@ -1,3 +1,4 @@
+import { FaqSection } from "@/components/faq/faq-section";
 import { Hero } from "@/components/home/hero/hero";
 import { Journal } from "@/components/home/journal/journal";
 import { Newsletter } from "@/components/home/newsletter/newsletter";
@@ -21,6 +22,7 @@ export default function Home() {
       <Journal />
       <NewsletterModal />
       <Reviews />
+      <FaqSection place="home" />
     </main>
   );
 }

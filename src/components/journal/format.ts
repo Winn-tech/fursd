@@ -13,3 +13,8 @@ export function formatStoryDate(isoDate: string): string {
 export function storyHref(handle: string): string {
   return `/journal/${handle}`;
 }
+
+/** A category's chapter on the Journal page. */
+export function chapterHref(categoryHandle: string): string {
+  return `/journal#${categoryHandle}`;
+}

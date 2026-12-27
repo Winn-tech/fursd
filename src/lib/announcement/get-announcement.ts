@@ -2,16 +2,18 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import { getAdminAnnouncement } from "../admin/announcement-store";
 import { getShopifyConfig } from "../shopify/config";
 import { storefrontFetch } from "../shopify/client";
 import {
   ANNOUNCEMENT_METAOBJECT_HANDLE,
   ANNOUNCEMENT_METAOBJECT_TYPE,
   parseAnnouncementMetaobject,
+  toAnnouncementMetaobject,
   type PublicAnnouncement,
 } from "./schema";
 
-/** Call revalidateTag(ANNOUNCEMENT_TAG) after saving, to show changes at once. */
+/** Expired after the admin saves, to show changes at once. */
 export const ANNOUNCEMENT_TAG = "announcement";
 
 const ANNOUNCEMENT_QUERY = /* GraphQL */ `
@@ -22,26 +24,14 @@ const ANNOUNCEMENT_QUERY = /* GraphQL */ `
   }
 `;
 
-/** Placeholder used until a Shopify store is connected. */
-const MOCK_ANNOUNCEMENT = {
-  fields: [
-    { key: "is_active", value: "true" },
-    { key: "content", value: "Discover the FURSD fragrance collection" },
-    { key: "link", value: "/" },
-    { key: "speed", value: "40" },
-    { key: "background", value: "#6C502D" },
-    { key: "text_color", value: "#F8F5EF" },
-    { key: "direction", value: "left" },
-  ],
-};
-
 async function fetchRawAnnouncement(): Promise<unknown> {
   "use cache";
   // Edits made in Shopify Admin appear within about a minute.
   cacheLife("minutes");
   cacheTag(ANNOUNCEMENT_TAG);
 
-  if (!getShopifyConfig()) return MOCK_ANNOUNCEMENT;
+  // Until a store is connected, the site shows the admin's sample bar.
+  if (!getShopifyConfig()) return toAnnouncementMetaobject(await getAdminAnnouncement());
 
   const data = await storefrontFetch<{ metaobject: unknown }>(
     ANNOUNCEMENT_QUERY,

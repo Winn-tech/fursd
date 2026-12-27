@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AdminNav, AdminNavLinks } from "@/components/admin/admin-nav";
 import { AdminUser } from "@/components/admin/admin-user";
+import { Wordmark } from "@/components/brand/wordmark";
 
 /** The signed-in admin frame: sidebar on desktop, top bar on phones. */
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -15,8 +16,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
             href="/admin"
             className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-accent-400"
           >
-            <span className="grid size-8 place-items-center rounded-full bg-primary-700 text-sm font-semibold italic">F</span>
-            <span className="text-sm font-semibold tracking-[0.28em]">FURSD</span>
+            <Wordmark label="FURSD" className="h-4 w-auto" />
             <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-cream/70">
               Admin
             </span>

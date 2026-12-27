@@ -8,13 +8,11 @@ type Row = {
   numeral: string;
   title: string;
   count: number;
-  /** Title of the chapter's newest story, shown with the preview. */
-  latest: string;
   preview: ReactNode;
 };
 
 /**
- * The table of contents. A floating cover follows a mouse pointer over the
+ * The table of contents. A small cover follows a mouse pointer over the
  * list; touch, keyboard and reduced-motion users get the plain list.
  */
 export function ContentsList({ rows }: { rows: Row[] }) {
@@ -78,9 +76,9 @@ export function ContentsList({ rows }: { rows: Row[] }) {
       <div
         ref={previewRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-10 hidden w-44 motion-reduce:!hidden lg:block"
+        className="pointer-events-none absolute left-0 top-0 z-10 hidden w-16 motion-reduce:!hidden lg:block"
         style={{
-          transform: "translate3d(calc(var(--px, 0px) + 2.5rem), calc(var(--py, 0px) - 50%), 0)",
+          transform: "translate3d(calc(var(--px, 0px) + 1.25rem), calc(var(--py, 0px) - 50%), 0)",
           transition: "transform 450ms cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
@@ -89,7 +87,7 @@ export function ContentsList({ rows }: { rows: Row[] }) {
             active === null ? "scale-75 -rotate-6 opacity-0" : "rotate-3 scale-100 opacity-100"
           }`}
         >
-          <div className="relative aspect-[4/5] overflow-hidden rounded-t-full shadow-[0_24px_50px_-20px_rgb(48_37_28/0.55)]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-t-full shadow-[0_10px_20px_-10px_rgb(48_37_28/0.55)]">
             {rows.map((row, i) => (
               <div
                 key={row.id}
@@ -99,9 +97,6 @@ export function ContentsList({ rows }: { rows: Row[] }) {
               </div>
             ))}
           </div>
-          <p className="mt-3 rounded-full bg-cream/95 px-4 py-2 text-center text-xs font-medium leading-snug text-typography shadow-sm">
-            Latest: {active !== null ? rows[active].latest : ""}
-          </p>
         </div>
       </div>
     </div>

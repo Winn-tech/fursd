@@ -36,12 +36,11 @@ export function JournalContents({ chapters }: { chapters: Chapter[] }) {
               numeral: chapter.numeral,
               title: chapter.title,
               count: chapter.articles.length,
-              latest: chapter.articles[0].title,
               preview: (
                 <StoryArt
                   article={chapter.articles[0]}
                   index={i}
-                  sizes="14rem"
+                  sizes="4rem"
                   className="h-full w-full rounded-t-full"
                 />
               ),

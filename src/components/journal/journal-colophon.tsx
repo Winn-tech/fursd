@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 
+import { Wordmark } from "@/components/brand/wordmark";
+
 /**
  * The edition's closing page: a letter to the reader on linen paper, with a
  * stamp and postmark, inviting them to write in or suggest a story.
@@ -44,7 +46,7 @@ export function JournalColophon({ edition }: { edition: string }) {
               </p>
             </div>
             <p className="mt-6 text-base font-light italic text-typography">With warmth,</p>
-            <p className="mt-1 text-base font-semibold tracking-[0.2em] text-primary-700">FURSD</p>
+            <Wordmark label="FURSD" className="mt-3 h-5 w-auto text-primary-700" />
 
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-dashed border-primary-300 pt-6">
               <Link
@@ -78,7 +80,7 @@ function Postage({ edition }: { edition: string }) {
           <div className="flex h-20 w-16 flex-col items-center justify-between bg-primary-700 px-2 py-2.5 text-cream sm:h-24 sm:w-20">
             <span className="text-[8px] font-semibold uppercase tracking-[0.25em]">Nº 01</span>
             <Leaf className="size-7 text-accent-300" strokeWidth={1.4} />
-            <span className="text-[9px] font-semibold uppercase tracking-[0.3em]">FURSD</span>
+            <Wordmark className="w-full" />
           </div>
         </div>
         {/* Postmark */}

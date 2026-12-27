@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 
 import { addToBag } from "@/lib/cart/actions";
@@ -145,14 +146,12 @@ export function ProductPurchase({ variants }: { variants: PurchaseVariant[] }) {
                 </span>
               ) : null}
             </p>
-            {state.checkoutUrl && (
-              <a
-                href={state.checkoutUrl}
-                className="text-sm font-semibold text-primary-800 underline decoration-primary-700/40 underline-offset-4 hover:decoration-primary-700"
-              >
-                Checkout
-              </a>
-            )}
+            <Link
+              href="/cart"
+              className="text-sm font-semibold text-primary-800 underline decoration-primary-700/40 underline-offset-4 hover:decoration-primary-700"
+            >
+              View bag
+            </Link>
           </div>
         )}
         {state.status === "error" && (

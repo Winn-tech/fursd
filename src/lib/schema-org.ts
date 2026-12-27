@@ -1,3 +1,4 @@
+import type { Story } from "./journal/story";
 import type { Product } from "./shopify/schema";
 
 /** schema.org Product JSON-LD, so search engines can show price and stock. */
@@ -30,6 +31,23 @@ export function productJsonLd(product: Product, siteUrl: string) {
         : "https://schema.org/OutOfStock",
       url,
     })),
+  };
+}
+
+/** schema.org BlogPosting JSON-LD for a Journal story. */
+export function storyJsonLd(story: Story, siteUrl: string) {
+  const publisher = { "@type": "Organization", name: "FURSD", url: siteUrl, logo: `${siteUrl}/logo.png` };
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: story.title,
+    description: story.seo.description,
+    datePublished: story.publishedAt,
+    mainEntityOfPage: `${siteUrl}/journal/${story.handle}`,
+    ...(story.image && { image: [story.image.url] }),
+    ...(story.category && { articleSection: story.category.title }),
+    author: story.author ? { "@type": "Person", name: story.author } : publisher,
+    publisher,
   };
 }
 

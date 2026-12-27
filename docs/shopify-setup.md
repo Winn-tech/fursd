@@ -25,6 +25,11 @@ preset choices in Shopify to prevent typos. To add a scent family, add it to
 
 ## 2. Announcement bar (metaobject)
 
+The bar is edited at **/admin/announcement**. Until the Admin API is connected
+that screen works on sample data: changes show on the site at once but are lost
+when the server restarts. With a store connected, edit it in Shopify as below
+until `src/lib/admin/announcement-store.ts` is switched to the Admin API.
+
 Shopify Admin > Settings > Custom data > Metaobjects > Add definition.
 
 - Name: `Announcement bar`, type: `fursd_announcement_bar`
@@ -92,8 +97,8 @@ The homepage Journal section shows the three newest posts from the blog whose
 ### Journal categories (created by the admin)
 
 Categories are not typed in as tags. The admin creates each one once, as an
-entry, and every post points to one of them. Until the admin dashboard is
-built, the storefront shows four sample categories and eight sample stories.
+entry, and every post points to one of them. Until a store is connected, the
+storefront shows four sample categories and eight sample stories.
 
 One-time setup in Shopify admin:
 
@@ -118,9 +123,12 @@ The entry's **handle** is the chapter's address: an entry with the handle
 links to `home-fragrance-guides` and `behind-the-scenes`, so keep those two
 handles.
 
-The FURSD admin dashboard will create, edit and order categories, and set a
-post's category, through the Admin API on the server only. Its forms check
-input with `JournalCategoryInputSchema` in `src/lib/journal/schema.ts`.
+The FURSD admin (/admin/journal) writes, schedules and deletes stories, and
+adds, orders and deletes categories. It works on sample data kept in the
+server's memory: changes are lost on restart and don't reach the storefront.
+To connect it, replace the functions in `src/lib/admin/journal-store.ts` with
+Admin API calls. Its editor doesn't support images inside a post yet, so add
+that first: saving a post that has them would remove them.
 
 For each post:
 
@@ -147,6 +155,25 @@ in the `journal` blog:
   Inside a chapter, the newest post comes first.
 - The words drifting across the dark band are the scent notes from your
   products' `fursd.scent_notes` metafields.
+
+### A story's page (/journal/<post handle>)
+
+- The body keeps headings, lists, quotes, links, images, captions and simple
+  tables, in FURSD's own styling. Colours, fonts, embedded videos and scripts
+  from the editor are left out.
+- Two or more **Heading 2** headings create the "In this story" list.
+- "Bags for this story" picks up to three available bags: ones the post links
+  to first, then bags for a space it links to (e.g. `/shop?space=cars`), then
+  bags whose scent notes it mentions. **To feature a bag, link to it.** With no
+  match, the most popular bags are shown.
+- The post's search engine listing sets the page title and description.
+
+### The bag (/cart)
+
+The bag is a Shopify cart, and "Checkout" goes to Shopify's hosted checkout.
+Until a store is connected, a sample bag is kept in a cookie on the visitor's
+browser, and checkout is switched off. The Storefront access token needs the
+`unauthenticated_read_checkouts` and `unauthenticated_write_checkouts` scopes.
 
 ## 5. Homepage reviews (metaobject)
 
@@ -186,3 +213,44 @@ the Admin API on the server, or Klaviyo).
 
 The pop-up opens once a visitor scrolls halfway down the homepage or the
 Journal. Closing it keeps it away for 30 days; joining keeps it away for good.
+
+## 7. Help and legal pages
+
+Shipping & returns, Privacy and Terms are drafts.
+
+- **Business details** (email, delivery times, return period and so on) are in
+  `src/lib/info/details.ts`. **They are invented samples for now.** Replace them
+  all, then set `DETAILS_ARE_SAMPLES` to `false`. Every page updates, and the
+  scent assistant and product pages start quoting them. An empty detail is
+  highlighted on the page.
+- **Wording** is in `src/lib/info/pages.ts`. When a
+  page is agreed, set its `approved` to `true`. The draft notice then goes, and
+  search engines may list the page, once the details are real and complete. Have a lawyer
+  check Privacy and Terms first.
+- **Contact form:** not connected to an email provider yet, and says so when
+  someone sends a message. Connect it in `src/components/contact/actions.ts`.
+- **Accounts:** set `SHOPIFY_CUSTOMER_ACCOUNT_URL` to the address in Shopify
+  Admin > Settings > Customer accounts, and /account sends people there.
+
+## 8. Questions and answers (metaobject)
+
+The FAQ section on the homepage and About page is edited at **/admin/faq**.
+Until the Admin API is connected that screen works on sample data: changes show
+on the site at once but are lost when the server restarts. A page with no
+questions chosen for it hides the section.
+
+With a store connected, the site reads questions from Shopify. One-time setup:
+Settings > Custom data > Metaobjects > Add definition.
+
+- Name: **Question**, type: `fursd_question`, with **Storefronts** access on.
+
+  | Key | Type | Notes |
+  | --- | --- | --- |
+  | `question` | Single line text | Required, up to 140 characters |
+  | `answer` | Multi-line text | Required, up to 1,200 characters. A blank line starts a paragraph; `[Contact us](/contact)` makes a link to a page on this site |
+  | `show_on_home` | True or false | |
+  | `show_on_about` | True or false | |
+  | `sort_order` | Integer | Lowest first |
+
+To connect the admin screen, replace the functions in
+`src/lib/admin/faq-store.ts` with Admin API calls.

@@ -6,6 +6,7 @@ import { OurCraft } from "@/components/about/our-craft";
 import { OurPhilosophy } from "@/components/about/our-philosophy";
 import { OurStory } from "@/components/about/our-story";
 import { WhatsInside } from "@/components/about/whats-inside";
+import { FaqSection } from "@/components/faq/faq-section";
 
 export const metadata: Metadata = {
   title: "About",
@@ -22,6 +23,7 @@ export default function AboutPage() {
       <OurPhilosophy />
       <OurCraft />
       <WhatsInside />
+      <FaqSection place="about" />
       <AboutClosing />
     </main>
   );

@@ -3,21 +3,21 @@
 import { Menu, ShoppingBag, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { NAV_LINKS, type NavLink } from "@/lib/site";
 
 /** Reads the URL for active-link styling. Rendered inside <Suspense>. */
-export function NavbarWithPathname() {
-  return <Navbar pathname={usePathname()} />;
+export function NavbarWithPathname({ bagCount }: { bagCount: ReactNode }) {
+  return <Navbar pathname={usePathname()} bagCount={bagCount} />;
 }
 
 /**
  * Site header. `pathname` is null in the prerendered fallback, which renders
- * the same header without an active link.
+ * the same header without an active link. `bagCount` is the badge beside "Bag".
  */
-export function Navbar({ pathname }: { pathname: string | null }) {
+export function Navbar({ pathname, bagCount }: { pathname: string | null; bagCount?: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -135,16 +135,18 @@ export function Navbar({ pathname }: { pathname: string | null }) {
           >
             <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" />
             Bag
+            {bagCount}
           </Link>
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
           <Link
             href="/cart"
-            aria-label="Shopping bag"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-typography"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-typography"
           >
             <ShoppingBag size={21} strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Shopping bag</span>
+            <span className="absolute -right-1 -top-0.5">{bagCount}</span>
           </Link>
           <button
             type="button"

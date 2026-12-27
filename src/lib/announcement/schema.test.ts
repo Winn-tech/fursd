@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAnnouncementMetaobject } from "./schema";
+import { contrastRatio, parseAnnouncementMetaobject, toAnnouncementMetaobject } from "./schema";
 
 type Fields = Record<string, string | null>;
 
@@ -87,4 +87,31 @@ describe("parseAnnouncementMetaobject", () => {
   ])("rejects %s", (_, overrides) => {
     expect(() => parseAnnouncementMetaobject(entry(overrides))).toThrow();
   });
+});
+
+describe("toAnnouncementMetaobject", () => {
+  const saved = {
+    isActive: true,
+    content: "Gift sets are here",
+    link: null,
+    speed: 30,
+    background: "#1F160C",
+    textColor: "#E9DDC9",
+    direction: "right" as const,
+  };
+
+  it("is read back unchanged", () => {
+    const { isActive, ...visible } = saved;
+    expect(isActive).toBe(true);
+    expect(parseAnnouncementMetaobject(toAnnouncementMetaobject(saved))).toEqual(visible);
+  });
+
+  it("hides the bar when switched off", () => {
+    expect(parseAnnouncementMetaobject(toAnnouncementMetaobject({ ...saved, isActive: false }))).toBeNull();
+  });
+});
+
+it("measures contrast between two colours", () => {
+  expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21);
+  expect(contrastRatio("#6C502D", "#6C502D")).toBeCloseTo(1);
 });

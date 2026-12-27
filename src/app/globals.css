@@ -86,23 +86,61 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes glow-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
+/* Footer: linen tags hang from a wardrobe rail, corners snipped like a swing tag. */
+.swing-tag {
+  clip-path: polygon(1.25rem 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%, 0 1.25rem);
+}
+
+/* Fabric swatch: top and bottom cut in a zigzag, as with pinking shears. */
+.pinked {
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+}
+
+/* Each tag swings from the rail at its own pace, set by --swing-time and
+   --swing-delay. Only transform moves, so the browser needn't redo layout. */
+.rail-tag {
+  transform-origin: 50% 0.25rem;
+  animation: rail-swing var(--swing-time, 5s) ease-in-out var(--swing-delay, 0s) infinite alternate;
+}
+
+/* Hold still while someone is aiming at or tabbing through the tags. */
+.rail-tag:hover,
+.rail-tag:focus-visible {
+  animation-play-state: paused;
+}
+
+@keyframes rail-swing {
+  from {
+    transform: rotate(-3deg);
   }
-  50% {
-    transform: translate3d(3rem, 2rem, 0) scale(1.12);
+  to {
+    transform: rotate(3deg);
   }
 }
 
-.glow-drift {
-  animation: glow-drift 14s ease-in-out infinite;
+/* Journal story: a bag is lowered down its cord as the story is read. It only
+   appears where the browser can tie the movement to the scroll. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-track {
+      view-timeline: --story-track block;
+    }
+
+    .story-bag {
+      display: block;
+      animation: story-lower linear both;
+      animation-timeline: --story-track;
+      animation-range: contain 0% contain 100%;
+    }
+  }
 }
 
-.glow-drift-alt {
-  animation-duration: 18s;
-  animation-direction: reverse;
+@keyframes story-lower {
+  to {
+    transform: translateY(100%);
+  }
 }
 
 /* Hero: each block rises in, staggered by --hero-delay. */
@@ -348,7 +386,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .announcement-track,
-  .glow-drift,
+  .rail-tag,
   .hero-rise,
   .sachet-sway,
   .sachet-shadow,

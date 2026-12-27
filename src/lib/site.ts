@@ -95,23 +95,30 @@ export const NAV_LINKS: NavLink[] = [
   },
 ];
 
+/** The footer's tag rail already links to each space, so Shop doesn't repeat them. */
 export const FOOTER_GROUPS: FooterGroup[] = [
   {
     heading: "Shop",
     links: [
       { label: "All fragrance bags", href: "/shop" },
-      { label: "Closets", href: "/shop?space=closets" },
-      { label: "Drawers & dressers", href: "/shop?space=drawers" },
-      { label: "Cars", href: "/shop?space=cars" },
+      { label: "Scent families", href: "/discover#families" },
+      { label: "Find your scent", href: "/discover#finder" },
     ],
   },
   {
     heading: "Discover",
     links: [
-      { label: "Find your scent", href: "/discover#finder" },
       { label: "How to use", href: "/discover#how-to-use" },
-      { label: "Our story", href: "/about" },
+      { label: "Making scent last", href: "/discover#care" },
       { label: "Journal", href: "/journal" },
+    ],
+  },
+  {
+    heading: "About",
+    links: [
+      { label: "Our story", href: "/about#story" },
+      { label: "Our craft", href: "/about#craft" },
+      { label: "What's inside", href: "/about#ingredients" },
     ],
   },
   {
@@ -119,7 +126,7 @@ export const FOOTER_GROUPS: FooterGroup[] = [
     links: [
       { label: "Contact us", href: "/contact" },
       { label: "Shipping & returns", href: "/shipping-returns" },
-      { label: "FAQ", href: "/faq" },
+      { label: "FAQ", href: "/about#faq" },
     ],
   },
 ];

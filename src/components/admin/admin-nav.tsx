@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, LayoutDashboard, Package, ReceiptText } from "lucide-react";
+import { BookOpen, Boxes, CircleQuestionMark, LayoutDashboard, Megaphone, Package, ReceiptText } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ReceiptText },
+  { href: "/admin/journal", label: "Journal", icon: BookOpen },
+  { href: "/admin/faq", label: "FAQ", icon: CircleQuestionMark },
+  { href: "/admin/announcement", label: "Announcement bar", icon: Megaphone },
 ] as const;
 
 const SOON = [

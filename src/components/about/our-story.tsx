@@ -1,16 +1,9 @@
-import { Leaf } from "lucide-react";
-
-const PRINCIPLES = [
-  { title: "Naturally scented", text: "Fragrance that feels soft and clean, never sharp or synthetic." },
-  { title: "Made for real spaces", text: "Sized and scented for closets, drawers, dressers and cars." },
-  { title: "Quiet by design", text: "No flame, no plug, no spray. Nothing to switch on or refill." },
-  { title: "Considered details", text: "A ribbon, a sewn label, a calm palette. Beautiful wherever it lives." },
-];
+import { Principles } from "./principles";
 
 /** Why FURSD exists, and the principles behind every bag. */
 export function OurStory() {
   return (
-    <section id="story" aria-labelledby="story-heading" className="scroll-mt-28 bg-white py-20 lg:py-28">
+    <section id="story" aria-labelledby="story-heading" className="scroll-mt-28 bg-white py-20 lg:pb-36 lg:pt-28">
       <div className="mx-auto max-w-6xl px-6 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
@@ -55,15 +48,7 @@ export function OurStory() {
           </div>
         </div>
 
-        <ul className="mt-16 grid gap-px overflow-hidden rounded-[1.75rem] border border-primary-200 bg-primary-200 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
-          {PRINCIPLES.map((p) => (
-            <li key={p.title} className="bg-cream p-6 lg:p-7">
-              <Leaf aria-hidden="true" className="size-4 text-primary-600" strokeWidth={1.6} />
-              <h3 className="mt-4 text-base font-semibold text-typography">{p.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-typography/70">{p.text}</p>
-            </li>
-          ))}
-        </ul>
+        <Principles />
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupIntoChapters, seasonLabel, toRoman } from "./edition";
+import { groupIntoChapters, numberStories, relatedStories, seasonLabel, toRoman } from "./edition";
 import type { Article, JournalCategory } from "./schema";
 
 const cat = (handle: string, sortOrder: number, title = handle): JournalCategory => ({
@@ -73,5 +73,35 @@ describe("helpers", () => {
     expect(seasonLabel("2026-12-12T09:00:00Z")).toBe("Winter 2026");
     expect(seasonLabel("2026-04-01T00:00:00Z")).toBe("Spring 2026");
     expect(seasonLabel("2026-08-31T23:00:00Z")).toBe("Summer 2026");
+  });
+});
+
+describe("relatedStories", () => {
+  const one = cat("one", 1);
+  const two = cat("two", 2);
+  const articles = [
+    story("a", one, "2026-12-04T00:00:00Z"),
+    story("b", one, "2026-12-03T00:00:00Z"),
+    story("c", two, "2026-12-02T00:00:00Z"),
+    story("d", two, "2026-12-01T00:00:00Z"),
+  ];
+  const handles = (current: Article, max?: number) =>
+    relatedStories(articles, current, max).map((s) => s.article.handle);
+
+  it("numbers stories in the order the Journal shows them", () => {
+    expect(numberStories(articles.toReversed()).map((s) => [s.article.handle, s.number])).toEqual([
+      ["a", 1], ["b", 2], ["c", 3], ["d", 4],
+    ]);
+  });
+
+  it("puts the same chapter first, then what follows, wrapping round", () => {
+    expect(handles(articles[0])).toEqual(["b", "c", "d"]);
+    expect(handles(articles[3])).toEqual(["c", "a", "b"]);
+    expect(handles(articles[0], 1)).toEqual(["b"]);
+  });
+
+  it("never includes the story itself, and copes with one missing from the list", () => {
+    expect(relatedStories([articles[0]], articles[0])).toEqual([]);
+    expect(handles(story("old", two, "2020-01-01T00:00:00Z"))).toEqual(["c", "d", "a"]);
   });
 });

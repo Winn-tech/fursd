@@ -5,7 +5,7 @@ import { z } from "zod";
  *
  * Stored in Shopify as a single metaobject entry (type below, handle
  * "storefront"), so it can be edited in Shopify Admin > Content > Metaobjects
- * today and from the FURSD admin dashboard later. See docs/shopify-setup.md.
+ * and, once connected, at /admin/announcement. See docs/shopify-setup.md.
  */
 export const ANNOUNCEMENT_METAOBJECT_TYPE = "fursd_announcement_bar";
 export const ANNOUNCEMENT_METAOBJECT_HANDLE = "storefront";
@@ -55,6 +55,35 @@ export type Announcement = z.infer<typeof AnnouncementSchema>;
 
 /** What the storefront needs; only active announcements are ever public. */
 export type PublicAnnouncement = Omit<Announcement, "isActive">;
+
+/** The metaobject's fields, as Shopify stores them. */
+export function toAnnouncementMetaobject(announcement: Announcement) {
+  return {
+    fields: [
+      { key: "is_active", value: String(announcement.isActive) },
+      { key: "content", value: announcement.content },
+      { key: "link", value: announcement.link },
+      { key: "speed", value: String(announcement.speed) },
+      { key: "background", value: announcement.background },
+      { key: "text_color", value: announcement.textColor },
+      { key: "direction", value: announcement.direction },
+    ],
+  };
+}
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast between two hex colours, 1 to 21. Small text needs 4.5. */
+export function contrastRatio(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
 
 const RawMetaobjectSchema = z.object({
   fields: z.array(z.object({ key: z.string(), value: z.string().nullable() })),

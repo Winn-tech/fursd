@@ -1,17 +1,17 @@
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 
 import { BrandMark } from "@/components/brand-mark";
+import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { FOOTER_GROUPS, LEGAL_LINKS, SITE } from "@/lib/site";
 
 import { BackToTop } from "./back-to-top";
-import { FooterItem, FooterStagger, FooterWordmark } from "./footer-motion";
-import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { SOCIAL_LABELS, SocialIcon } from "./social-icons";
+import { SpaceRail } from "./space-rail";
 
-const linkUnderline =
-  "relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-accent-300 after:transition-transform after:duration-300 hover:after:scale-x-100";
+const focusRing =
+  "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-300";
 
 /** Cached daily, so pages can stay prerendered while the year stays current. */
 async function currentYear() {
@@ -20,154 +20,53 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
+/**
+ * The site footer, set like the inside of a wardrobe: a rail of tags to shop
+ * by space, then the newsletter and links.
+ *
+ * Kept under 60% of the screen height on desktop (about 460px in all), so check
+ * the total height at 1366x768 before adding a row.
+ */
 export async function Footer() {
   const year = await currentYear();
 
   return (
     <footer className="w-full">
-      <div className="luxe-backdrop relative isolate w-full overflow-hidden text-white">
-        <div
-          aria-hidden="true"
-          className="luxe-grain pointer-events-none absolute inset-0 -z-10"
-        />
-        {/* Slow-drifting glows */}
-        <div
-          aria-hidden="true"
-          className="glow-drift pointer-events-none absolute -left-32 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-primary-600/40 blur-[120px]"
-        />
-        <div
-          aria-hidden="true"
-          className="glow-drift glow-drift-alt pointer-events-none absolute -bottom-48 -right-24 -z-10 h-[26rem] w-[26rem] rounded-full bg-accent-500/20 blur-[120px]"
-        />
+      <div className="luxe-backdrop relative isolate w-full overflow-hidden text-cream">
+        <div aria-hidden="true" className="luxe-grain pointer-events-none absolute inset-0 -z-10" />
 
-        <div className="mx-auto max-w-7xl px-6 pt-16 sm:pt-20 lg:px-10">
-          {/* Newsletter */}
-          <FooterStagger className="grid gap-10 border-b border-white/10 pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-16">
-            <FooterItem>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-300">
-                The scent list
-              </p>
-              <h2 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
-                Fragrance worth{" "}
-                <span className="font-accent font-normal italic text-accent-200">
-                  lingering
-                </span>{" "}
-                over.
-              </h2>
-            </FooterItem>
-            <FooterItem>
-              <p className="mb-5 max-w-md text-sm leading-relaxed text-white/60">
-                New scents, home fragrance tips and first access to limited
-                releases. No noise; unsubscribe anytime.
-              </p>
-              <NewsletterForm />
-            </FooterItem>
-          </FooterStagger>
+        <ShopBySpaceRow />
 
-          {/* Brand + links */}
-          <FooterStagger className="grid gap-12 py-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
-            <FooterItem>
-              <BrandMark tone="light" />
-              <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
-                {SITE.tagline}
-              </p>
-
-              {SITE.socials.length > 0 && (
-                <>
-                  <div className="mt-9">
-                    <p className="font-accent text-lg italic text-accent-200">
-                      Follow us
-                    </p>
-                    <p className="mt-1 text-xs text-white/50">
-                      New releases, behind the scenes and scent notes.
-                    </p>
-                  </div>
-                  <div className="mt-4 flex items-center gap-3">
-                    {SITE.socials.map(({ network, href }) => (
-                      <a
-                        key={network}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${SITE.name} on ${SOCIAL_LABELS[network]} (opens in a new tab)`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition-all duration-300 hover:-translate-y-1 hover:border-accent-400 hover:bg-accent-400 hover:text-primary-950"
-                      >
-                        <SocialIcon network={network} />
-                      </a>
-                    ))}
-                  </div>
-                </>
-              )}
-            </FooterItem>
-
-            <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
-              {FOOTER_GROUPS.map((group) => (
-                <FooterItem key={group.heading}>
-                  <h3 className="font-accent text-lg italic text-accent-200">
-                    {group.heading}
-                  </h3>
-                  <ul className="mt-4 space-y-3">
-                    {group.links.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          className={`${linkUnderline} text-sm text-white/70 transition-colors hover:text-white`}
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </FooterItem>
-              ))}
-
-              <FooterItem className="col-span-2 sm:col-span-3">
-                <Link
-                  href="/discover#finder"
-                  className="group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4 transition-colors duration-300 hover:border-accent-300/50 hover:bg-white/10"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-300/15 text-accent-300">
-                      <Sparkles size={16} aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold">
-                        Not sure where to start?
-                      </span>
-                      <span className="block text-xs text-white/55">
-                        Answer a few questions to find the right scent for your space
-                      </span>
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    size={18}
-                    aria-hidden="true"
-                    className="shrink-0 text-accent-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </FooterItem>
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="grid gap-10 border-t border-cream/10 py-10 lg:grid-cols-12 lg:py-7">
+            <div className="lg:col-span-5 lg:pr-8">
+              <div className="flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
+                <BrandMark tone="light" />
+                <p className="max-w-64 text-xs leading-relaxed text-cream/70">
+                  New scents and seasonal guides by email. Unsubscribe anytime.
+                </p>
+              </div>
+              <div className="mt-4 max-w-md">
+                <NewsletterForm />
+              </div>
+              <Socials />
             </div>
-          </FooterStagger>
+            <FooterNav />
+          </div>
         </div>
 
-        {/* Signature wordmark */}
-        <div className="px-4">
-          <FooterWordmark text={SITE.name} />
-        </div>
-
-        {/* Bottom bar */}
-        {/* Extra bottom padding on mobile keeps the text clear of the back-to-top button. */}
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 px-6 pt-6 pb-20 text-xs text-white/45 sm:flex-row sm:pb-6 lg:px-10">
-          <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-5">
-            <p>
+        {/* Kept to the left, with room below on phones, so the chat button never covers it. */}
+        <div className="border-t border-cream/10 bg-ink">
+          <div className="mx-auto flex max-w-7xl flex-col gap-x-8 gap-y-1 px-6 pb-24 pt-4 text-xs text-cream/65 sm:flex-row sm:flex-wrap sm:items-center sm:py-3 sm:pr-52 lg:px-10 lg:pr-52">
+            <p className="py-1.5">
               © {year} {SITE.name}. All rights reserved.
             </p>
-            <ul className="flex gap-4">
+            <ul className="flex gap-6">
               {LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="transition-colors hover:text-white"
+                    className={`${focusRing} inline-block py-1.5 transition-colors hover:text-cream`}
                   >
                     {link.label}
                   </Link>
@@ -175,13 +74,94 @@ export async function Footer() {
               ))}
             </ul>
           </div>
-          <p className="font-accent text-sm italic text-white/55">
-            {SITE.signOff}
-          </p>
         </div>
       </div>
 
       <BackToTop />
     </footer>
+  );
+}
+
+function ShopBySpaceRow() {
+  return (
+    <section
+      aria-labelledby="footer-spaces-heading"
+      className="relative pt-10 lg:pb-7 lg:pt-6"
+    >
+      <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-12 lg:gap-10 lg:px-10">
+        <div className="px-6 lg:col-span-4 lg:self-end lg:px-0">
+          <h2
+            id="footer-spaces-heading"
+            className="text-3xl font-light leading-[1.1] tracking-[-0.03em] lg:max-xl:text-2xl"
+          >
+            Where will <span className="font-semibold text-accent-200">yours live?</span>
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-cream/70">
+            Pick a space to see the fragrance bags made for it.
+          </p>
+          <Link
+            href="/discover#finder"
+            className={`${focusRing} group mt-1 inline-flex items-center gap-2.5 py-1.5 text-sm font-semibold text-accent-200 transition-colors hover:text-cream`}
+          >
+            Not sure? Find your scent
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-1"
+            />
+          </Link>
+        </div>
+        <SpaceRail className="mt-8 lg:col-span-8 lg:mt-0" />
+      </div>
+    </section>
+  );
+}
+
+function FooterNav() {
+  return (
+    <nav
+      aria-label="Footer"
+      className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-7 lg:max-xl:gap-x-3"
+    >
+      {FOOTER_GROUPS.map((group) => (
+        <div key={group.heading}>
+          <h3 className="text-sm font-semibold text-accent-200">{group.heading}</h3>
+          <ul className="mt-1.5">
+            {group.links.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={`${focusRing} inline-block py-1.5 text-sm text-cream/75 lg:max-xl:text-[13px] decoration-accent-400 underline-offset-[6px] transition-colors hover:text-cream hover:underline`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** Hidden until SITE.socials has real profiles. */
+function Socials() {
+  if (SITE.socials.length === 0) return null;
+
+  return (
+    <ul className="mt-5 flex gap-3">
+      {SITE.socials.map(({ network, href }) => (
+        <li key={network}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${SITE.name} on ${SOCIAL_LABELS[network]} (opens in a new tab)`}
+            className="grid size-11 place-items-center rounded-full border border-cream/20 text-cream/75 transition-colors hover:border-accent-400 hover:bg-accent-400 hover:text-primary-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-300"
+          >
+            <SocialIcon network={network} />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

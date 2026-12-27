@@ -117,18 +117,7 @@ export function Sachet({ className }: { className?: string }) {
             strokeWidth="0.8"
             strokeDasharray="2.5 2.5"
           />
-          <text
-            x="120"
-            y="218"
-            textAnchor="middle"
-            fontFamily="var(--font-inter), system-ui, sans-serif"
-            fontSize="11"
-            fontWeight="600"
-            letterSpacing="3.2"
-            fill="#30251c"
-          >
-            FURSD
-          </text>
+          <image href="/logo.svg" x="94" y="208.5" width="52" height="8.93" />
         </g>
       </g>
     </svg>
